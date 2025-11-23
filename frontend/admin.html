@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>ClassSight — Admin Panel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Firebase (same as dashboard) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+
+    <!-- Shared theme -->
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sb-header">
+            <div class="sb-logo">CS</div>
+            <div class="sb-title">
+                ClassSight<br>
+                <span>Admin Portal</span>
+            </div>
+        </div>
+
+        <div class="sb-menu">
+            <div class="sb-item active">Developer Panel</div>
+        </div>
+
+        <div class="sb-bottom">
+            <button id="logout" class="btn small secondary">Logout</button>
+        </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="content">
+        <h1>Admin Developer Panel</h1>
+        <p class="text-muted">Use this panel for internal testing. Teacher UI is disabled here.</p>
+
+        <div class="card" style="max-width:480px;">
+            <h3 style="margin-bottom:12px;">Fake Time Controls</h3>
+
+            <label>Fake Day</label>
+            <select id="fakeDay">
+                <option>Sunday</option>
+                <option>Monday</option>
+                <option>Tuesday</option>
+                <option>Wednesday</option>
+                <option>Thursday</option>
+                <option>Friday</option>
+                <option>Saturday</option>
+            </select>
+
+            <label>Fake Time (HH:MM)</label>
+            <input id="fakeTime" type="time"/>
+
+            <label>Fake Date (optional)</label>
+            <input id="fakeDate" type="date"/>
+
+            <div style="margin-top:10px; display:flex; gap:10px;">
+                <button id="applyFake" class="btn small">Apply Fake Time</button>
+                <button id="clearFake" class="btn small secondary">Clear</button>
+            </div>
+
+            <div id="msg" style="margin-top:12px; font-size:13px; color:var(--text-muted);"></div>
+        </div>
+    </main>
+
+<script>
+/* ============================
+    Firebase Init
+=============================*/
+const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "XXXX",
+    appId: "XXXX"
+};
+firebase.initializeApp(firebaseConfig);
+
+/* ============================
+    Apply Fake Time (same backend)
+=============================*/
+function getFakeQuery() {
+    const day = fakeDay.value;
+    const time = fakeTime.value;
+    const date = fakeDate.value;
+
+    if (date) return { fake_time: date };
+    if (day && time) return { fake_time: `${day} ${time}` };
+    if (day) return { fake_time: `${day} 00:00` };
+    return {};
+}
+
+applyFake.onclick = () => {
+    const params = getFakeQuery();
+    if (!params.fake_time) {
+        msg.innerText = "No fake values set.";
+        return;
+    }
+
+    localStorage.setItem("fake_time", params.fake_time);
+    msg.innerText = "Fake time set → " + params.fake_time;
+};
+
+
+clearFake.onclick = () => {
+    localStorage.removeItem("fake_time");
+    msg.innerText = "Fake time cleared.";
+};
+
+
+/* ============================
+    Logout
+=============================*/
+logout.onclick = async () => {
+    await firebase.auth().signOut();
+    window.location.href = "index.html";
+};
+</script>
+
+</body>
+</html>
